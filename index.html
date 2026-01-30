@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Simple Task Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==================== GLOBAL RESET & BASE STYLES ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            color: #1a1a1a;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        /* ==================== CONTAINER & LAYOUT ==================== */
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            background: #ffffff;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        /* ==================== HEADER SECTION ==================== */
+        .header {
+            background: #1a1a1a;
+            color: #ffffff;
+            padding: 32px 28px;
+            border-bottom: 3px solid #333333;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #b0b0b0;
+            font-weight: 400;
+        }
+
+        /* ==================== SEARCH & INPUT SECTION ==================== */
+        .search-section {
+            padding: 24px 28px;
+            background: #fafafa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s ease;
+            background: #ffffff;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #666666;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-input::placeholder {
+            color: #999999;
+        }
+
+        /* ==================== ADD TASK SECTION ==================== */
+        /* Inspired by Todoist's quick-add task form with inline fields */
+        .add-task-section {
+            padding: 24px 28px;
+            background: #ffffff;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .task-input-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s ease;
+        }
+
+        .task-input:focus {
+            outline: none;
+            border-color: #1a1a1a;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Inspired by Microsoft To Do's task detail input pattern */
+        .task-details-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .date-input {
+            flex: 1;
+            padding: 12px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s ease;
+            background: #ffffff;
+            color: #1a1a1a;
+        }
+
+        .date-input:focus {
+            outline: none;
+            border-color: #666666;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .notes-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s ease;
+            resize: vertical;
+            min-height: 60px;
+            background: #fafafa;
+        }
+
+        .notes-input:focus {
+            outline: none;
+            border-color: #666666;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+            background: #ffffff;
+        }
+
+        .add-btn {
+            padding: 14px 28px;
+            background: #1a1a1a;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+            width: 100%;
+        }
+
+        .add-btn:hover {
+            background: #333333;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .add-btn:active {
+            transform: translateY(0);
+        }
+
+        /* ==================== FILTER TABS ==================== */
+        /* Inspired by Todoist's clean filter navigation and Google Tasks' minimal sidebar */
+        .filters {
+            display: flex;
+            padding: 20px 28px;
+            background: #ffffff;
+            border-bottom: 1px solid #e0e0e0;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            background: transparent;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+            color: #666666;
+            white-space: nowrap;
+        }
+
+        .filter-btn:hover {
+            border-color: #666666;
+            background: #f5f5f5;
+        }
+
+        .filter-btn.active {
+            background: #1a1a1a;
+            color: #ffffff;
+            border-color: #1a1a1a;
+        }
+
+        /* ==================== TASK LIST ==================== */
+        .task-list {
+            padding: 12px 28px 28px 28px;
+            min-height: 200px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .task-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .task-list::-webkit-scrollbar-track {
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+
+        .task-list::-webkit-scrollbar-thumb {
+            background: #d0d0d0;
+            border-radius: 4px;
+        }
+
+        .task-list::-webkit-scrollbar-thumb:hover {
+            background: #b0b0b0;
+        }
+
+        /* Inspired by Microsoft To Do's card-based task layout with subtle elevation */
+        .task-item {
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            background: #fafafa;
+            border: 1px solid #e8e8e8;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .task-item:hover {
+            background: #f5f5f5;
+            border-color: #d0d0d0;
+            transform: translateX(2px);
+        }
+
+        .task-item.completed {
+            background: #f9f9f9;
+            opacity: 0.7;
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #999999;
+        }
+
+        /* Inspired by Todoist's visual treatment of overdue tasks */
+        .task-item.overdue {
+            border-left: 3px solid #4a4a4a;
+            background: #f8f8f8;
+        }
+
+        .task-item.overdue .task-due-date {
+            color: #2a2a2a;
+            font-weight: 600;
+        }
+
+        .task-main-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            min-width: 20px;
+            border: 2px solid #d0d0d0;
+            border-radius: 4px;
+            margin-top: 2px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            background: #ffffff;
+        }
+
+        .checkbox:hover {
+            border-color: #666666;
+        }
+
+        .checkbox.checked {
+            background: #1a1a1a;
+            border-color: #1a1a1a;
+        }
+
+        .checkbox.checked::after {
+            content: '✓';
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .task-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .task-text {
+            font-size: 15px;
+            color: #1a1a1a;
+            word-break: break-word;
+            line-height: 1.5;
+        }
+
+        /* Inspired by Google Tasks' clean metadata display */
+        .task-meta {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .task-due-date {
+            font-size: 12px;
+            color: #666666;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+        }
+
+        .task-notes {
+            font-size: 13px;
+            color: #666666;
+            margin-top: 6px;
+            padding: 8px 12px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            border-left: 2px solid #e0e0e0;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .delete-btn {
+            padding: 6px 14px;
+            background: transparent;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #666666;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+        }
+
+        .delete-btn:hover {
+            background: #1a1a1a;
+            color: #ffffff;
+            border-color: #1a1a1a;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-state-text {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* ==================== FOOTER STATS ==================== */
+        /* Inspired by Todoist's productivity insights footer */
+        .footer {
+            padding: 20px 28px;
+            background: #fafafa;
+            border-top: 1px solid #e0e0e0;
+            text-align: center;
+            font-size: 13px;
+            color: #666666;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        /* ==================== RESPONSIVE DESIGN ==================== */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                border-radius: 12px;
+            }
+
+            .header {
+                padding: 24px 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .search-section,
+            .add-task-section,
+            .filters,
+            .task-list,
+            .footer {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            .task-details-row {
+                flex-direction: column;
+            }
+
+            .date-input {
+                width: 100%;
+            }
+
+            .filters {
+                gap: 6px;
+            }
+
+            .filter-btn {
+                font-size: 12px;
+                padding: 7px 12px;
+            }
+
+            .footer {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header">
+            <h1>TaskFlow</h1>
+            <p>Organize your day, one task at a time</p>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <input 
+                type="text" 
+                class="search-input" 
+                id="searchInput" 
+                placeholder="Search tasks..."
+            >
+        </div>
+
+        <!-- Add Task Section -->
+        <div class="add-task-section">
+            <div class="task-input-container">
+                <input 
+                    type="text" 
+                    class="task-input" 
+                    id="taskInput" 
+                    placeholder="What needs to be done?"
+                >
+                <div class="task-details-row">
+                    <input 
+                        type="date" 
+                        class="date-input" 
+                        id="dueDateInput"
+                        placeholder="Due date (optional)"
+                    >
+                </div>
+                <textarea 
+                    class="notes-input" 
+                    id="notesInput" 
+                    placeholder="Add notes (optional)..."
+                ></textarea>
+                <button class="add-btn" id="addBtn">Add Task</button>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="active">Active</button>
+            <button class="filter-btn" data-filter="completed">Completed</button>
+            <button class="filter-btn" data-filter="today">Due Today</button>
+            <button class="filter-btn" data-filter="overdue">Overdue</button>
+        </div>
+
+        <!-- Task List -->
+        <div class="task-list" id="taskList">
+            <!-- Tasks will be dynamically inserted here -->
+        </div>
+
+        <!-- Footer Stats -->
+        <div class="footer" id="footer">
+            <span class="stat-item">
+                <span class="stat-value" id="activeTasks">0</span>
+                <span>active</span>
+            </span>
+            <span class="stat-item">
+                <span class="stat-value" id="dueTodayTasks">0</span>
+                <span>due today</span>
+            </span>
+            <span class="stat-item">
+                <span class="stat-value" id="totalTasks">0</span>
+                <span>total</span>
+            </span>
+        </div>
+    </div>
+
+    <script>
+        // ==================== APPLICATION STATE ====================
+        let tasks = [];
+        let currentFilter = 'all';
+        let searchQuery = '';
+
+        // ==================== DOM ELEMENTS ====================
+        const taskInput = document.getElementById('taskInput');
+        const dueDateInput = document.getElementById('dueDateInput');
+        const notesInput = document.getElementById('notesInput');
+        const addBtn = document.getElementById('addBtn');
+        const taskList = document.getElementById('taskList');
+        const searchInput = document.getElementById('searchInput');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const activeTasks = document.getElementById('activeTasks');
+        const dueTodayTasks = document.getElementById('dueTodayTasks');
+        const totalTasks = document.getElementById('totalTasks');
+
+        // ==================== INITIALIZATION ====================
+        // Load tasks from localStorage when page loads
+        function init() {
+            loadTasks();
+            renderTasks();
+            updateStats();
+            setupEventListeners();
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        function setupEventListeners() {
+            // Add task on button click
+            addBtn.addEventListener('click', addTask);
+
+            // Add task on Enter key press in task input
+            taskInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addTask();
+                }
+            });
+
+            // Search functionality - filters on every keystroke
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value.toLowerCase();
+                renderTasks();
+            });
+
+            // Filter button clicks
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Update active filter button
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    // Update current filter and re-render
+                    currentFilter = btn.dataset.filter;
+                    renderTasks();
+                });
+            });
+        }
+
+        // ==================== DATE UTILITY FUNCTIONS ====================
+        
+        // Get today's date in YYYY-MM-DD format
+        function getTodayDate() {
+            const today = new Date();
+            return today.toISOString().split('T')[0];
+        }
+
+        // Check if a date is today
+        function isToday(dateString) {
+            if (!dateString) return false;
+            return dateString === getTodayDate();
+        }
+
+        // Check if a date is in the past (overdue)
+        function isOverdue(dateString) {
+            if (!dateString) return false;
+            const taskDate = new Date(dateString);
+            const today = new Date(getTodayDate());
+            return taskDate < today;
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            if (!dateString) return null;
+            
+            const date = new Date(dateString);
+            const today = new Date(getTodayDate());
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            if (dateString === getTodayDate()) {
+                return 'Today';
+            } else if (dateString === tomorrow.toISOString().split('T')[0]) {
+                return 'Tomorrow';
+            } else if (isOverdue(dateString)) {
+                return `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+            } else {
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            }
+        }
+
+        // ==================== TASK MANAGEMENT FUNCTIONS ====================
+        
+        // Add a new task with title, due date, and notes
+        function addTask() {
+            const taskText = taskInput.value.trim();
+            
+            if (taskText === '') {
+                return; // Don't add empty tasks
+            }
+
+            const task = {
+                id: Date.now(), // Simple unique ID using timestamp
+                text: taskText,
+                dueDate: dueDateInput.value || null, // Store due date if provided
+                notes: notesInput.value.trim() || null, // Store notes if provided
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            tasks.push(task);
+            saveTasks();
+            renderTasks();
+            updateStats();
+            
+            // Clear input fields
+            taskInput.value = '';
+            dueDateInput.value = '';
+            notesInput.value = '';
+            taskInput.focus();
+        }
+
+        // Toggle task completion status
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveTasks();
+                renderTasks();
+                updateStats();
+            }
+        }
+
+        // Delete a task
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            saveTasks();
+            renderTasks();
+            updateStats();
+        }
+
+        // ==================== LOCALSTORAGE FUNCTIONS ====================
+        
+        // Save tasks to localStorage
+        function saveTasks() {
+            localStorage.setItem('taskflow_tasks', JSON.stringify(tasks));
+        }
+
+        // Load tasks from localStorage
+        function loadTasks() {
+            const savedTasks = localStorage.getItem('taskflow_tasks');
+            if (savedTasks) {
+                tasks = JSON.parse(savedTasks);
+            }
+        }
+
+        // ==================== FILTERING & SORTING ====================
+        
+        // Get filtered tasks based on current filter and search query
+        function getFilteredTasks() {
+            let filtered = tasks;
+
+            // Apply status filter
+            if (currentFilter === 'active') {
+                filtered = filtered.filter(t => !t.completed);
+            } else if (currentFilter === 'completed') {
+                filtered = filtered.filter(t => t.completed);
+            } else if (currentFilter === 'today') {
+                filtered = filtered.filter(t => !t.completed && isToday(t.dueDate));
+            } else if (currentFilter === 'overdue') {
+                filtered = filtered.filter(t => !t.completed && isOverdue(t.dueDate));
+            }
+
+            // Apply search filter - searches in title and notes
+            if (searchQuery) {
+                filtered = filtered.filter(t => {
+                    const matchesText = t.text.toLowerCase().includes(searchQuery);
+                    const matchesNotes = t.notes && t.notes.toLowerCase().includes(searchQuery);
+                    return matchesText || matchesNotes;
+                });
+            }
+
+            return filtered;
+        }
+
+        // Sort tasks by due date (earliest first), then by creation date
+        // Inspired by Google Tasks' automatic date-based sorting
+        function sortTasks(tasksToSort) {
+            return tasksToSort.sort((a, b) => {
+                // Completed tasks go to the end
+                if (a.completed !== b.completed) {
+                    return a.completed ? 1 : -1;
+                }
+
+                // Tasks with due dates come before tasks without
+                if (a.dueDate && !b.dueDate) return -1;
+                if (!a.dueDate && b.dueDate) return 1;
+
+                // If both have due dates, sort by date (earliest first)
+                if (a.dueDate && b.dueDate) {
+                    const dateCompare = new Date(a.dueDate) - new Date(b.dueDate);
+                    if (dateCompare !== 0) return dateCompare;
+                }
+
+                // If dates are same or both don't have dates, sort by creation time
+                return new Date(a.createdAt) - new Date(b.createdAt);
+            });
+        }
+
+        // ==================== RENDERING ====================
+        
+        // Render all tasks to the DOM
+        function renderTasks() {
+            const filteredTasks = getFilteredTasks();
+            const sortedTasks = sortTasks(filteredTasks);
+            
+            // Clear current task list
+            taskList.innerHTML = '';
+
+            // Show empty state if no tasks
+            if (sortedTasks.length === 0) {
+                taskList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+                        <div class="empty-state-text">
+                            ${searchQuery ? 'No tasks match your search' : 
+                              currentFilter === 'completed' ? 'No completed tasks yet' :
+                              currentFilter === 'active' ? 'No active tasks' :
+                              currentFilter === 'today' ? 'No tasks due today' :
+                              currentFilter === 'overdue' ? 'No overdue tasks' :
+                              'No tasks yet. Add one to get started!'}
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Render each task
+            sortedTasks.forEach(task => {
+                const taskElement = createTaskElement(task);
+                taskList.appendChild(taskElement);
+            });
+        }
+
+        // Create a single task element with all details
+        function createTaskElement(task) {
+            const taskItem = document.createElement('div');
+            
+            // Add appropriate classes based on task state
+            let classes = 'task-item';
+            if (task.completed) classes += ' completed';
+            if (!task.completed && isOverdue(task.dueDate)) classes += ' overdue';
+            
+            taskItem.className = classes;
+            
+            // Build task HTML with all components
+            let taskHTML = `
+                <div class="task-main-row">
+                    <div class="checkbox ${task.completed ? 'checked' : ''}" data-id="${task.id}"></div>
+                    <div class="task-content">
+                        <div class="task-text">${escapeHtml(task.text)}</div>
+            `;
+
+            // Add metadata (due date) if present
+            if (task.dueDate) {
+                const dueDateLabel = formatDate(task.dueDate);
+                taskHTML += `
+                    <div class="task-meta">
+                        <span class="task-due-date"><i class="fa-solid fa-calendar"></i> ${dueDateLabel}</span>
+                    </div>
+                `;
+            }
+
+            taskHTML += `
+                    </div>
+                </div>
+            `;
+
+            // Add notes if present
+            if (task.notes) {
+                taskHTML += `
+                    <div class="task-notes">${escapeHtml(task.notes)}</div>
+                `;
+            }
+
+            // Add action buttons
+            taskHTML += `
+                <div class="task-actions">
+                    <button class="delete-btn" data-id="${task.id}">Delete</button>
+                </div>
+            `;
+
+            taskItem.innerHTML = taskHTML;
+
+            // Add event listener for checkbox toggle
+            const checkbox = taskItem.querySelector('.checkbox');
+            checkbox.addEventListener('click', () => {
+                toggleTask(task.id);
+            });
+
+            // Add event listener for delete button
+            const deleteBtn = taskItem.querySelector('.delete-btn');
+            deleteBtn.addEventListener('click', () => {
+                deleteTask(task.id);
+            });
+
+            return taskItem;
+        }
+
+        // ==================== STATS UPDATE ====================
+        
+        // Update task statistics in footer
+        function updateStats() {
+            const totalCount = tasks.length;
+            const activeCount = tasks.filter(t => !t.completed).length;
+            const dueTodayCount = tasks.filter(t => !t.completed && isToday(t.dueDate)).length;
+
+            activeTasks.textContent = activeCount;
+            dueTodayTasks.textContent = dueTodayCount;
+            totalTasks.textContent = totalCount;
+        }
+
+        // ==================== UTILITY FUNCTIONS ====================
+        
+        // Escape HTML to prevent XSS attacks
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ==================== START APPLICATION ====================
+        init();
+    </script>
+</body>
+</html>
